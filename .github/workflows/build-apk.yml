@@ -1,0 +1,51 @@
+name: Build & Release BRC Finance APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build APK
+        run: gradle assembleRelease --no-daemon
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/release/app-release.apk BRC-Finance.apk
+
+      - name: Upload to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: BRC Finance v1.0.${{ github.run_number }}
+          body: |
+            Release otomatis **BRC Finance** (Jual Putus / Lifetime License).
+            - Cashflow lengkap: Per Jam, Per Hari, Per Minggu, Per Bulan, Per Tahun
+            - Financial Literacy & Skor Kesehatan Keuangan
+            - Smart Alert Peringatan Boros
+            - Device Lock & Anti-Clone (Tetap bisa screenshot)
+          files: BRC-Finance.apk
+          draft: false
+          prerelease: false
